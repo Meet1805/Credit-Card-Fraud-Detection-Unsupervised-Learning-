@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ../
+      dockerfile: deployment/Dockerfile
+    container_name: anomaly_api_backend
+    command: python run.py api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../models:/app/models
+      - ../logs:/app/logs
+      - ../data:/app/data
+      - ../visualizations:/app/visualizations
+    environment:
+      - ENV=production
+      - FORCE_DEVICE=cpu # Default docker run on CPU unless NVIDIA Docker runtime is installed
+    restart: always
+
+  frontend:
+    build:
+      context: ../
+      dockerfile: deployment/Dockerfile
+    container_name: anomaly_streamlit_frontend
+    command: streamlit run app/streamlit_app.py --server.port=8501 --server.address=0.0.0.0
+    ports:
+      - "8501:8501"
+    volumes:
+      - ../models:/app/models
+      - ../logs:/app/logs
+      - ../data:/app/data
+      - ../visualizations:/app/visualizations
+    environment:
+      - API_URL=http://backend:8000
+      - FORCE_DEVICE=cpu
+    depends_on:
+      - backend
+    restart: always

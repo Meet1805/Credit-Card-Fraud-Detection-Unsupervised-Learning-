@@ -1,0 +1,41 @@
+# AI Anomaly Detection System Configuration
+
+paths:
+  raw_data_path: "creditcard_2023.csv"
+  processed_data_dir: "data/processed"
+  sample_data_path: "data/sample/sample_transactions.csv"
+  model_dir: "models"
+  visualization_dir: "visualizations"
+  log_dir: "logs"
+
+preprocessing:
+  remove_duplicates: true
+  test_size: 0.2
+  random_state: 42
+  target_col: "Class"
+  features_to_scale: ["LogAmount"]  # V1-V28 are PCA features, already scaled/centered
+
+models:
+  isolation_forest:
+    n_estimators: 500
+    contamination: 0.08
+    random_state: 42
+  autoencoder:
+    epochs: 50
+    batch_size: 256
+    learning_rate: 0.001
+    weight_decay: 1e-5
+    contamination_percentile: 90.0
+    hidden_dims: [8, 4, 2, 4, 8]  # Match the 11 features input dimension
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  title: "AI Anomaly Detection System API"
+  version: "1.0.0"
+
+logging:
+  level: "INFO"
+  app_log: "logs/app.log"
+  anomaly_log: "logs/anomaly_detection.log"
+  api_log: "logs/api.log"
